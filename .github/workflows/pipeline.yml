@@ -1,16 +1,14 @@
-name: Barebones CI/CD
+name: Python Barebones CI/CD
 
-# 1. TRIGGER: Run whenever code is pushed to main
 on:
   push:
     branches: [ main ]
 
 jobs:
-  # 2. CI STAGE: Verify the code works
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Download code to runner
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -18,16 +16,20 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run a basic test
-        run: python -c "assert 1 + 1 == 2"
+      - name: Run unit tests
+        run: python -m unittest test_app.py
 
-  # 3. CD STAGE: Only runs if the 'test' job succeeds
   deploy:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: Download code to runner
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Simulate deployment
-        run: echo "Tests passed! Deploying application..."
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run application / Simulate deploy
+        run: python app.py
